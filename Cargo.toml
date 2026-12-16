@@ -4,7 +4,6 @@ version = "0.1.0"
 description = "A Rocket server in Rust."
 edition = "2024"
 repository = "https://github.com/javidahmed64592/rust-base-server"
-homepage = "https://github.com/javidahmed64592/rust-base-server"
 license = "MIT"
 authors = ["Javid Ahmed <javidahmed@icloud.com>"]
 default-run = "rust-base-server"
