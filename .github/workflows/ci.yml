@@ -23,16 +23,17 @@ jobs:
         run: cargo fmt --check
 
       - name: Type + compile check
-        run: cargo check
+        run: cargo check --all-targets
 
       - name: Lint code
-        run: cargo clippy -- -D warnings
+        run: cargo clippy --all-targets -- -D warnings
 
       - name: Run tests
         run: cargo test
 
       - name: Build release
         run: cargo build --release
+
   validate-frontend:
     runs-on: ubuntu-latest
 
@@ -47,7 +48,7 @@ jobs:
       - name: Install dependencies
         run: |
           cd frontend
-          npm install
+          npm ci
 
       - name: Run linting
         run: |
@@ -58,3 +59,8 @@ jobs:
         run: |
           cd frontend
           npm run format:check
+
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm run build
