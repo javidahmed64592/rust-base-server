@@ -61,7 +61,7 @@ async fn create_app_tables(rocket: Rocket<Build>) -> fairing::Result {
 pub fn ensure_users_db_exists(figment: &Figment) {
     let url: String = figment
         .extract_inner("databases.users_db.url")
-        .expect("set databases.users_db.url in Rocket.toml or ROCKET_DATABASES env var");
+        .expect("set ROCKET_DATABASES in .env");
 
     let path = url
         .trim_start_matches("file:")
