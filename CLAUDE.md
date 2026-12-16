@@ -46,4 +46,5 @@ npm run build
 ## Conventions
 
 - Doc comments on everything, including modules and tests. `missing_docs` is a warning, and CI treats warnings as errors.
+- The neon terminal theme in `src/lib/theme.ts` is the same file in `rocket-auth-server` and `pi-mcp-server`. Change it in all of them.
 - The version must match in `Cargo.toml` and `Cargo.lock`.
