@@ -1,6 +1,8 @@
+import { Button, CircularProgress, Paper, Typography } from "@mui/material";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+import CentredPage from "@/components/CentredPage";
 import { fetchProtected, logout } from "@/lib/api";
 
 export default function Home() {
@@ -18,12 +20,21 @@ export default function Home() {
     navigate("/login");
   }
 
-  if (message === null) return <p>Loading...</p>;
-
   return (
-    <div>
-      <p>{message}</p>
-      <button onClick={handleLogout}>Log out</button>
-    </div>
+    <CentredPage>
+      {message === null ? (
+        <CircularProgress />
+      ) : (
+        <Paper
+          elevation={3}
+          sx={{ display: "flex", flexDirection: "column", gap: 2, p: 3 }}
+        >
+          <Typography>{message}</Typography>
+          <Button variant="contained" onClick={handleLogout}>
+            Log out
+          </Button>
+        </Paper>
+      )}
+    </CentredPage>
   );
 }
