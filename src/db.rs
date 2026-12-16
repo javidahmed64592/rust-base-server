@@ -30,6 +30,8 @@ pub fn stage() -> AdHoc {
 }
 
 /// Creates the application's tables if they don't exist. Replace `app_data` with yours.
+// Rocket decides the error type, so it can't be made smaller.
+#[allow(clippy::result_large_err)]
 async fn create_app_tables(rocket: Rocket<Build>) -> fairing::Result {
     let Some(db) = AppDb::fetch(&rocket) else {
         return Err(rocket);
