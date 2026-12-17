@@ -1,5 +1,6 @@
 //! Tests that send requests to the whole server, with databases in a temporary folder.
 
+use rocket::figment::providers::Serialized;
 use rocket::http::{ContentType, Status};
 use rocket::local::asynchronous::Client;
 use rocket_db_pools::sqlx::sqlite::SqlitePoolOptions;
@@ -29,11 +30,11 @@ impl TestServer {
         pool.close().await;
 
         let figment = rocket::Config::figment()
-            .merge((
+            .merge(Serialized::global(
                 "databases.users_db.url",
                 format!("file:{}?mode=ro", users_db.display()),
             ))
-            .merge(("databases.app_db.url", app_db.display().to_string()))
+            .merge(Serialized::global("databases.app_db.url", &app_db))
             .merge(("log_level", "off"));
 
         Self {

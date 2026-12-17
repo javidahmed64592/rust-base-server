@@ -11,16 +11,17 @@ How to set up a development environment for this project.
 
 ## Running
 
-Build the frontend into `static/`, create a user, and start the server:
+Create the settings, build the frontend into `static/`, create a user, and start the server:
 
 ```sh
+sed "s|^ROCKET_SECRET_KEY=.*|ROCKET_SECRET_KEY=$(openssl rand -base64 32)|" .env.example > .env
 cd frontend && npm ci && npm run build && cd ..
 mkdir -p db
 cargo run --bin create-user db/users.sqlite <username>
 cargo run
 ```
 
-The server runs at <http://localhost:8000>, with its API under `/api`. It reads `Rocket.toml`, then `.env` if there is one, and `.env` wins. Debug builds make up a secret key each time they start, which logs everyone out. Set `ROCKET_SECRET_KEY` in `.env` to avoid that.
+The server runs at <http://localhost:8000>, with its API under `/api`. All settings are in `.env`, which git ignores. `Rocket.toml` only says where the databases are when `.env` doesn't, so don't put settings or keys there. The server doesn't start while `ROCKET_SECRET_KEY` is empty, and changing it logs everyone out.
 
 To work on the frontend with live reloading, leave the server running and start Vite in another terminal. It passes requests for `/api` to the server:
 

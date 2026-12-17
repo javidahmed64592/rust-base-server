@@ -19,6 +19,7 @@ A GitHub template for Rocket servers, with a login, two SQLite databases and a R
 
 - **An endpoint is only protected if it takes an `AuthenticatedUser`.** There is no check that covers every route.
 - **The server opens the user database read-only,** and stops at startup if it doesn't exist. Only `create-user` writes to it.
+- **Settings belong in `.env`,** not `Rocket.toml`, which is committed. It only holds the default database locations.
 - **Release builds need `ROCKET_SECRET_KEY`.** Changing it logs everyone out.
 - **Route ranks matter.** The API comes first, then 404 for unknown `/api` addresses, then files, then the frontend for everything else.
 - **Both Docker stages use the same Debian release.** A newer one for the build can need a C library that the runtime image doesn't have.
