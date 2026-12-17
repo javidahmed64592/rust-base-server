@@ -51,12 +51,11 @@ cargo test
 And for the frontend, from `frontend/`:
 
 ```sh
-npm run lint:check
-npm run format:check
+npm run quality
 npm run build
 ```
 
-`npm run lint` and `npm run format` fix what they can.
+`npm run quality` checks types, linting and formatting, and `npm run quality:fix` fixes what it can.
 
 ## Building Documentation
 

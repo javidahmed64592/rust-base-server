@@ -53,15 +53,20 @@ jobs:
           cd frontend
           npm ci
 
+      - name: Run type checking
+        run: |
+          cd frontend
+          npm run type-check
+
       - name: Run linting
         run: |
           cd frontend
-          npm run lint:check
+          npm run lint
 
       - name: Run formatting
         run: |
           cd frontend
-          npm run format:check
+          npm run format
 
       - name: Build frontend
         run: |
