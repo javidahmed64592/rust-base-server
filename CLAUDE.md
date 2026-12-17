@@ -40,7 +40,7 @@ docker compose up --build -d                        # Build and start in Docker
 
 # Frontend, from frontend/
 npm ci
-npm run lint:check && npm run format:check          # Check only; lint and format make changes
+npm run quality                                     # Type checking, linting and formatting
 npm run build
 ```
 
