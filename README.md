@@ -18,8 +18,8 @@ It has no login of its own: [rocket-auth-server](https://github.com/javidahmed64
 - [Quick Start](#quick-start)
   - [Configuration](#configuration)
   - [Managing the Container](#managing-the-container)
-- [Using as a Template](#using-as-a-template)
 - [Running Behind rocket-auth-server](#running-behind-rocket-auth-server)
+- [Using as a Template](#using-as-a-template)
 - [License](#license)
 
 ## Features
@@ -64,6 +64,18 @@ docker compose logs -f rust-base-server
 
 The site is at the address that rocket-auth-server's nginx gives it.
 
+## Running Behind rocket-auth-server
+
+[rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) puts one login in front of every site on the home network. There is no login in the server itself, so it must only be reachable through that nginx. The container publishes no ports, and joins the `authnet` Docker network, which rocket-auth-server creates, so start that one first.
+
+Then follow its [guide to adding a protected site](https://github.com/javidahmed64592/rocket-auth-server#adding-a-new-protected-site), with:
+
+| Subdomain | Container | Port |
+| --- | --- | --- |
+| `base-server` | `rust-base-server` | `ROCKET_PORT` in `.env`, `8000` in the example |
+
+The log out button needs nothing more, as nginx answers `/api/logout` on every protected site.
+
 ## Using as a Template
 
 1. Follow the [template-rust guide](https://github.com/javidahmed64592/template-rust#implementation-guide) to rename the project and give it new installer IDs.
@@ -71,12 +83,6 @@ The site is at the address that rocket-auth-server's nginx gives it.
 3. Replace `/message` in `src/api.rs` with your endpoints.
 4. Replace the `app_data` table in `src/db.rs` with your tables.
 5. Replace `frontend/src/pages/Home.tsx` with your pages.
-
-## Running Behind rocket-auth-server
-
-[rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) puts one login in front of every site on a home network. This server has no login of its own, so it must never be reachable except through nginx.
-
-`docker-compose.yml` already puts the container on the `authnet` network with no published ports, and shows the log out button. nginx answers `/api/logout` on every protected site. Follow rocket-auth-server's guide to adding a protected site for the nginx template and DNS record, with `rust-base-server:8000` as the upstream.
 
 ## License
 
