@@ -4,13 +4,19 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: rust-base-server
-    ports:
-      - "${ROCKET_PORT}:${ROCKET_PORT}"
     environment:
       ROCKET_ADDRESS: ${ROCKET_ADDRESS}
       ROCKET_PORT: ${ROCKET_PORT}
-      ROCKET_SECRET_KEY: ${ROCKET_SECRET_KEY}
       ROCKET_DATABASES: ${ROCKET_DATABASES}
+      # In Docker the site is always behind rocket-auth-server, so it shows the log out button
+      ROCKET_AUTH_ENABLED: "true"
     volumes:
       - ./db:/app/db
+    # No published ports: nginx on authnet is the only way in, so it checks every request's login
+    networks:
+      - authnet
     restart: unless-stopped
+
+networks:
+  authnet:
+    external: true

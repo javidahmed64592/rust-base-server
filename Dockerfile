@@ -27,7 +27,6 @@ RUN apt-get update && apt-get install -y ca-certificates curl && rm -rf /var/lib
 WORKDIR /app
 
 COPY --from=backend-builder /app/target/release/rust-base-server ./
-COPY --from=backend-builder /app/target/release/create-user ./
 COPY --from=frontend-builder /static ./static
 
 EXPOSE ${ROCKET_PORT}
