@@ -9,6 +9,7 @@
 # Rust Base Server
 
 A template for web servers built with Rust and [Rocket](https://rocket.rs/), with a React frontend.
+It has no login of its own: [rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) handles it in front of the site.
 
 <!-- omit from toc -->
 ## Table of Contents
@@ -16,7 +17,6 @@ A template for web servers built with Rust and [Rocket](https://rocket.rs/), wit
 - [Features](#features)
 - [Quick Start](#quick-start)
   - [Configuration](#configuration)
-  - [Creating a User](#creating-a-user)
   - [Managing the Container](#managing-the-container)
 - [Using as a Template](#using-as-a-template)
 - [Running Behind rocket-auth-server](#running-behind-rocket-auth-server)
@@ -24,15 +24,15 @@ A template for web servers built with Rust and [Rocket](https://rocket.rs/), wit
 
 ## Features
 
-- **Login:** Argon2 password hashes and an encrypted session cookie
-- **Two SQLite databases:** a read-only one for users, which servers can share, and one for the application's data
+- **SQLite database:** for the application's data
+- **Log out button:** shown when the site is behind rocket-auth-server
 - **React frontend:** Vite, TypeScript and MUI, served by Rocket
 - **Docker:** a multi-stage build with a health check
 - **CI, documentation and releases:** the same setup as [template-rust](https://github.com/javidahmed64592/template-rust)
 
 ## Quick Start
 
-You need [Docker](https://docs.docker.com/get-docker/) with the Compose plugin. To run it without Docker, see the [maintenance guide](docs/maintenance_guide.md).
+You need [Docker](https://docs.docker.com/get-docker/) with the Compose plugin, and [rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) running on the same host. The container publishes no ports: it joins rocket-auth-server's `authnet` network, and nginx is the only way in. To run it on its own for development, see the [maintenance guide](docs/maintenance_guide.md).
 
 ### Configuration
 
@@ -46,22 +46,8 @@ cp .env.example .env
 | --- | --- |
 | `ROCKET_ADDRESS` | Address to listen on. Keep `0.0.0.0` in Docker |
 | `ROCKET_PORT` | Port to listen on |
-| `ROCKET_SECRET_KEY` | Encrypts the session cookie. Changing it logs everyone out |
-| `ROCKET_DATABASES` | Where the two databases are |
-
-Generate a secret key, and paste it into `ROCKET_SECRET_KEY`:
-
-```sh
-openssl rand -base64 32
-```
-
-### Creating a User
-
-The server doesn't start until there is a user database, which is created with the first user:
-
-```sh
-docker compose run --rm rust-base-server ./create-user db/users.sqlite <username>
-```
+| `ROCKET_DATABASES` | Where the database is |
+| `ROCKET_AUTH_ENABLED` | `true` to show a log out button. `docker-compose.yml` always sets it. It protects nothing |
 
 ### Managing the Container
 
@@ -76,21 +62,21 @@ docker compose down
 docker compose logs -f rust-base-server
 ```
 
-The site is at <http://localhost:8000>.
+The site is at the address that rocket-auth-server's nginx gives it.
 
 ## Using as a Template
 
 1. Follow the [template-rust guide](https://github.com/javidahmed64592/template-rust#implementation-guide) to rename the project and give it new installer IDs.
-2. Also rename `rust-base-server` in `Dockerfile`, `docker-compose.yml`, `frontend/index.html` and `frontend/src/components/LoginForm.tsx`, and `rust_base_server` in `src/` and `tests/`.
-3. Replace `/protected` in `src/api.rs` with your endpoints. An endpoint needs a login if it takes an `AuthenticatedUser`.
+2. Also rename `rust-base-server` in `Dockerfile`, `docker-compose.yml`, `frontend/index.html` and `frontend/src/pages/Home.tsx`, and `rust_base_server` in `src/` and `tests/`.
+3. Replace `/message` in `src/api.rs` with your endpoints.
 4. Replace the `app_data` table in `src/db.rs` with your tables.
 5. Replace `frontend/src/pages/Home.tsx` with your pages.
 
 ## Running Behind rocket-auth-server
 
-[rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) puts one login in front of every site on a home network. To use it, follow its guide to adding a protected site, and remove `ports:` from `docker-compose.yml` so that nginx is the only way in.
+[rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) puts one login in front of every site on a home network. This server has no login of its own, so it must never be reachable except through nginx.
 
-This server's own login still applies after that, so people log in twice. To avoid it, remove `src/auth.rs` and the login page, and leave the login to rocket-auth-server.
+`docker-compose.yml` already puts the container on the `authnet` network with no published ports, and shows the log out button. nginx answers `/api/logout` on every protected site. Follow rocket-auth-server's guide to adding a protected site for the nginx template and DNS record, with `rust-base-server:8000` as the upstream.
 
 ## License
 

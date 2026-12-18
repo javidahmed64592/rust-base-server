@@ -1,4 +1,7 @@
-//! A base for Rocket servers, with a login, two SQLite databases and a React frontend.
+//! A base for Rocket servers, with a SQLite database and a React frontend.
+//!
+//! There is no login here: [rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server)
+//! handles it in front of the site.
 //!
 //! [`build`] puts the server together. See the [`maintenance_guide`] for how to set up a
 //! development environment.
@@ -7,17 +10,27 @@
 extern crate rocket;
 
 pub mod api;
-pub mod auth;
 pub mod db;
 
 #[cfg(doc)]
 #[doc = include_str!("../docs/maintenance_guide.md")]
 pub mod maintenance_guide {}
 
+use rocket::fairing::AdHoc;
 use rocket::figment::Figment;
 use rocket::fs::{FileServer, NamedFile, Options};
 use rocket::{Build, Rocket};
+use serde::Deserialize;
 use std::path::PathBuf;
+
+/// The application's own settings, read from `ROCKET_` variables like Rocket's.
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub struct Settings {
+    /// Whether the site is behind rocket-auth-server, from `ROCKET_AUTH_ENABLED`. It only decides
+    /// whether the frontend shows a log out button, and protects nothing.
+    pub auth_enabled: bool,
+}
 
 /// Returns the folder that holds the built frontend.
 ///
@@ -52,9 +65,9 @@ fn unknown_api_route() -> Option<()> {
 /// The API still works when the frontend hasn't been built.
 pub fn build(figment: Figment) -> Rocket<Build> {
     rocket::custom(figment)
+        .attach(AdHoc::config::<Settings>())
         .attach(db::stage())
         .mount("/api", api::routes())
-        .mount("/api", auth::routes())
         .mount("/api", routes![unknown_api_route])
         .mount(
             "/",
