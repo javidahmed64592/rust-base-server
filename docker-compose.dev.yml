@@ -1,0 +1,14 @@
+# Local development and CI only, do not use this on a deployed host.
+# Publishes the port on this machine's loopback address and replaces the shared `authnet` network with a private one:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d
+services:
+  rust-base-server:
+    environment:
+      # There is no nginx to answer /api/logout, so hide the log out button
+      ROCKET_AUTH_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${ROCKET_PORT:-8000}:${ROCKET_PORT:-8000}"
+
+networks:
+  authnet:
+    external: false
