@@ -24,6 +24,12 @@ The server runs at <http://localhost:8000>, with its API under `/api`. All setti
 
 There is no login: [rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) handles it in front of the site. Set `ROCKET_AUTH_ENABLED=true` to see the log out button, which only works behind it.
 
+To try the Docker image without rocket-auth-server, add `docker-compose.dev.yml`. It is for local development and CI only: it publishes the port on `127.0.0.1`, gives the container a private network instead of `authnet`, and hides the log out button:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d
+```
+
 To work on the frontend with live reloading, leave the server running and start Vite in another terminal. It passes requests for `/api` to the server:
 
 ```sh

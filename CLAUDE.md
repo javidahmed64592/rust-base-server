@@ -17,7 +17,7 @@ A GitHub template for Rocket servers, with a SQLite database and a React fronten
 
 - **There is no login here.** Every endpoint is open to anyone who can reach the server. Behind rocket-auth-server, nginx checks the login and answers `/api/logout`. `ROCKET_AUTH_ENABLED` only shows the log out button.
 - **nginx doesn't pass the username on,** so endpoints can't tell who is asking.
-- **`docker-compose.yml` must not publish ports.** The container joins the external `authnet` network, so nginx is the only way in. A published port skips the login. The Docker CI workflow creates `authnet` and checks the server from inside the container.
+- **`docker-compose.yml` must not publish ports.** The container joins the external `authnet` network, so nginx is the only way in. A published port skips the login. `docker-compose.dev.yml`, for local development and CI only, publishes it on `127.0.0.1`, makes `authnet` a private network and hides the log out button. The Docker CI workflow uses it through `COMPOSE_FILE`.
 - **Settings belong in `.env`,** not `Rocket.toml`, which is committed. It only holds the default database location.
 - **Route ranks matter.** The API comes first, then 404 for unknown `/api` addresses, then files, then the frontend for everything else.
 - **Both Docker stages use the same Debian release.** A newer one for the build can need a C library that the runtime image doesn't have.
@@ -34,6 +34,11 @@ cargo fmt                                           # Formatting
 cargo deny check                                    # Check dependencies
 dist generate --check                               # Check that the release workflow is up to date
 docker compose up --build -d                        # Build and start in Docker, on rocket-auth-server's authnet
+
+# Docker, without needing nginx or the authnet network
+export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml  # Publishes on 127.0.0.1 only
+docker compose up --build -d
+docker compose down
 
 # Frontend, from frontend/
 npm ci

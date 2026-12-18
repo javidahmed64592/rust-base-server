@@ -47,7 +47,7 @@ cp .env.example .env
 | `ROCKET_ADDRESS` | Address to listen on. Keep `0.0.0.0` in Docker |
 | `ROCKET_PORT` | Port to listen on |
 | `ROCKET_DATABASES` | Where the database is |
-| `ROCKET_AUTH_ENABLED` | `true` to show a log out button. `docker-compose.yml` always sets it. It protects nothing |
+| `ROCKET_AUTH_ENABLED` | `true` to show a log out button. `docker-compose.yml` always sets it, and `docker-compose.dev.yml` turns it off. It protects nothing |
 
 ### Managing the Container
 
