@@ -15,23 +15,14 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+      - uses: javidahmed64592/actions-template-rust/actions/docker/start-services@main
+      - uses: javidahmed64592/actions-template-rust/actions/docker/check-server@main
 
-      - name: Create configuration
-        run: cp .env.example .env
+      - name: Check that the log out button is hidden
+        run: curl --fail --silent --show-error http://localhost:8000/api/auth_enabled | grep '"auth_enabled":false'
 
-      - name: Build and start
-        run: docker compose up --build --detach --wait --wait-timeout 60
-
-      - name: Check server
-        run: |
-          curl --fail --silent --show-error http://localhost:8000/api/health
-          curl --fail --silent --show-error http://localhost:8000/ | grep '<div id="root">'
-          curl --fail --silent --show-error http://localhost:8000/api/auth_enabled | grep '"auth_enabled":false'
-
-      - name: Show logs
+      - uses: javidahmed64592/actions-template-rust/actions/docker/show-logs@main
         if: always()
-        run: docker compose logs
 
-      - name: Stop
+      - uses: javidahmed64592/actions-template-rust/actions/docker/stop-services@main
         if: always()
-        run: docker compose down

@@ -2,6 +2,7 @@
 
 A GitHub template for Rocket servers, with a SQLite database and a React frontend. It has no login: rocket-auth-server handles it in front of the site, as for python-template-server.
 [rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) was made from it. Repository files such as the CI workflows come from [template-rust](https://github.com/javidahmed64592/template-rust). Projects have their own copies, so copy changes across by hand.
+The workflows use the shared actions in [actions-template-rust](https://github.com/javidahmed64592/actions-template-rust) at `@main`, so change what a job does there.
 
 ## Layout
 
@@ -21,6 +22,7 @@ A GitHub template for Rocket servers, with a SQLite database and a React fronten
 - **Settings belong in `.env`,** not `Rocket.toml`, which is committed. It only holds the default database location.
 - **Route ranks matter.** The API comes first, then 404 for unknown `/api` addresses, then files, then the frontend for everything else.
 - **Both Docker stages use the same Debian release.** A newer one for the build can need a C library that the runtime image doesn't have.
+- **The job names in `.github/workflows/` are required checks on GitHub,** and the same in every Rust repository. Renaming one blocks every pull request. The rulesets are in [actions-template-rust](https://github.com/javidahmed64592/actions-template-rust).
 - **`.github/workflows/release.yml` is generated.** Change `dist-workspace.toml` and run `dist generate` instead of editing it.
 - **The IDs in `Cargo.toml` and `wix/main.wxs` must match,** and every project needs its own. Windows treats applications with the same IDs as one application.
 
